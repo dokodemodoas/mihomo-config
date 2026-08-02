@@ -104,9 +104,9 @@ proxy-providers:
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
-      interval: 300
-      timeout: 5000
-      lazy: true
+      interval: 180
+      timeout: 3000
+      lazy: false
       expected-status: 204
 
   Subscription-2:
@@ -126,9 +126,9 @@ proxy-providers:
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
-      interval: 300
-      timeout: 5000
-      lazy: true
+      interval: 180
+      timeout: 3000
+      lazy: false
       expected-status: 204
 
   Subscription-3:
@@ -148,18 +148,19 @@ proxy-providers:
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
-      interval: 300
-      timeout: 5000
-      lazy: true
+      interval: 180
+      timeout: 3000
+      lazy: false
       expected-status: 204
 
 x-region-url-test: &region-url-test
   type: url-test
   url: https://www.gstatic.com/generate_204
-  interval: 300
-  tolerance: 50
+  interval: 120
+  tolerance: 100
   lazy: true
-  timeout: 5000
+  timeout: 3000
+  max-failed-times: 1
   expected-status: 204
   empty-fallback: REJECT
   hidden: true
@@ -167,10 +168,10 @@ x-region-url-test: &region-url-test
 x-region-fallback: &region-fallback
   type: fallback
   url: https://www.gstatic.com/generate_204
-  interval: 300
+  interval: 120
   lazy: true
-  timeout: 5000
-  max-failed-times: 2
+  timeout: 3000
+  max-failed-times: 1
   expected-status: 204
   empty-fallback: REJECT
   hidden: true
