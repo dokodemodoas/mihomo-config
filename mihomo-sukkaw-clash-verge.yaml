@@ -197,14 +197,14 @@ x-tw-first: &tw-first ["Taiwan", "Proxy", "Hong Kong", "Japan", "Singapore", "Un
 proxy-groups:
   - {name: "Proxy", type: select, proxies: *region-list}
 
-  - {name: "Hong Kong", type: select, proxies: ["HK Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-hk}
-  - {name: "Taiwan", type: select, proxies: ["TW Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-tw}
-  - {name: "Japan", type: select, proxies: ["JP Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-jp}
-  - {name: "Singapore", type: select, proxies: ["SG Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-sg}
-  - {name: "United States", type: select, proxies: ["US Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-us}
-  - {name: "Europe", type: select, proxies: ["EU Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-eu}
-  - {name: "South Korea", type: select, proxies: ["KR Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-kr}
-  - {name: "Other Regions", type: select, proxies: ["OTHER Auto"], use: [Subscription-1, Subscription-2, Subscription-3], exclude-filter: *filter-other}
+  - {name: "Hong Kong", type: select, proxies: ["HK Auto", "HK-S1 Auto", "HK-S2 Auto", "HK-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-hk}
+  - {name: "Taiwan", type: select, proxies: ["TW Auto", "TW-S1 Auto", "TW-S2 Auto", "TW-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-tw}
+  - {name: "Japan", type: select, proxies: ["JP Auto", "JP-S1 Auto", "JP-S2 Auto", "JP-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-jp}
+  - {name: "Singapore", type: select, proxies: ["SG Auto", "SG-S1 Auto", "SG-S2 Auto", "SG-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-sg}
+  - {name: "United States", type: select, proxies: ["US Auto", "US-S1 Auto", "US-S2 Auto", "US-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-us}
+  - {name: "Europe", type: select, proxies: ["EU Auto", "EU-S1 Auto", "EU-S2 Auto", "EU-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-eu}
+  - {name: "South Korea", type: select, proxies: ["KR Auto", "KR-S1 Auto", "KR-S2 Auto", "KR-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], filter: *filter-kr}
+  - {name: "Other Regions", type: select, proxies: ["OTHER Auto", "OTHER-S1 Auto", "OTHER-S2 Auto", "OTHER-S3 Auto"], use: [Subscription-1, Subscription-2, Subscription-3], exclude-filter: *filter-other}
 
   - {name: "Ad Block", type: select, proxies: [REJECT, DIRECT]}
   - {name: "Reject Drop", type: select, proxies: [REJECT-DROP, REJECT, DIRECT]}
