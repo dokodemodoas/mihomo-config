@@ -63,6 +63,15 @@ AI Services -> Hong Kong -> HK Auto
 
 Only the automatic `fallback` and `url-test` helper groups are hidden.
 
+## Health checks
+
+- Subscription providers continuously refresh node health every 180 seconds with a 3-second timeout.
+- An active regional `url-test` checks every 120 seconds with a 3-second timeout, a 100 ms switching tolerance, and one allowed failed check.
+- An active regional `fallback` checks every 120 seconds with a 3-second timeout and switches after one failed check.
+- Subscription contents still refresh every 3600 seconds; this is separate from node health checks.
+
+Inactive hidden regional helper groups remain lazy to avoid unnecessary test traffic. A 100 ms tolerance reduces node switching caused by small latency fluctuations, while the shorter check interval and timeout detect unusable nodes sooner.
+
 ## Files
 
 - `mihomo-sukkaw-clash-verge.yaml`: main configuration.
