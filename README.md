@@ -32,7 +32,16 @@ Each URL must return Clash/Mihomo YAML, URI, or Base64 node subscription content
 
 All user-facing policy groups remain visible. This includes functional groups such as `AI Services`, `Telegram`, streaming groups, `Apple Services`, `Microsoft Services`, `CDN`, and `Speedtest`, as well as `Proxy` and the regional groups.
 
-Each functional group can manually select `Proxy`, any regional group, or `DIRECT` where appropriate. Each regional group is also a manual `select` group containing its hidden `Region Auto` option plus every matching node from all three subscriptions.
+Each functional group can manually select `Proxy`, any regional group, or `DIRECT` where appropriate. Each regional group is also a manual `select` group containing four automatic choices plus every matching node from all three subscriptions:
+
+```text
+Region Auto
+Region-S1 Auto
+Region-S2 Auto
+Region-S3 Auto
+```
+
+`Region Auto` applies ordered fallback across all three subscriptions. The three subscription-specific options run `url-test` only within the selected subscription.
 
 The hidden `Region Auto` group is a `fallback` chain in this order:
 
@@ -46,6 +55,9 @@ For example:
 
 ```text
 AI Services -> Hong Kong -> HK Auto
+                         -> HK-S1 Auto
+                         -> HK-S2 Auto
+                         -> HK-S3 Auto
                          -> a specific Hong Kong node
 ```
 
