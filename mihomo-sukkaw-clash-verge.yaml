@@ -1,9 +1,11 @@
 # Sukka Ruleset + Mihomo configuration for Clash Verge Rev
 #
 # 使用前必须完成：
-# 1. 将下方 YOUR_MIHOMO_SUBSCRIPTION_URL 替换为你的订阅地址。
-# 2. 订阅地址必须返回 Clash/Mihomo YAML，而不是网页、Base64 通用订阅或登录地址。
-# 3. 不要把 rules 中的任何 IP 类规则移动到 Non-IP 规则之前。
+# 1. 推荐在 Clash Verge Rev 的“全局扩展覆写 / Merge”中覆盖“我的订阅”的 url；
+#    这样本文件可以公开保存，真实订阅地址只留在本机。
+# 2. 若不使用覆写，再将下方 YOUR_MIHOMO_SUBSCRIPTION_URL 替换为你的订阅地址。
+# 3. 订阅地址必须返回 Clash/Mihomo YAML，而不是网页、Base64 通用订阅或登录地址。
+# 4. 不要把 rules 中的任何 IP 类规则移动到 Non-IP 规则之前。
 #
 # 默认行为：国内/局域网直连，国外流量走“节点选择”，广告与恶意域名拦截。
 # 规则下载使用 Sukka README 中提供的中国大陆官方镜像。
