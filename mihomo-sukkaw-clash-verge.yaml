@@ -2,8 +2,8 @@
 #
 # 使用前必须完成：
 # 1. 本文件预留“订阅一 / 订阅二 / 订阅三”三个空槽位。
-# 2. 在 Clash Verge Rev 的“全局扩展覆写 / Merge”中，把需要的槽位改为 http 并填写 url；
-#    未使用的槽位保持 inline 空集合，真实订阅地址只留在本机。
+# 2. 在 Clash Verge Rev 的“全局扩展覆写 / Merge”中，只填写需要槽位的 url；
+#    未使用的槽位指向公开的不可连接占位 provider，真实订阅地址只留在本机。
 # 3. 订阅地址必须返回 Clash/Mihomo YAML、URI 或 Base64 节点订阅内容，而不是网页或登录地址。
 # 4. 不要把 rules 中的任何 IP 类规则移动到 Non-IP 规则之前。
 #
@@ -88,7 +88,8 @@ dns:
 
 proxy-providers:
   订阅一:
-    type: inline
+    type: http
+    url: "https://raw.githubusercontent.com/dokodemodoas/mihomo-config/main/empty-provider.yaml"
     payload:
       - name: "__EMPTY_SUBSCRIPTION_1__"
         type: reject
@@ -109,7 +110,8 @@ proxy-providers:
       expected-status: 204
 
   订阅二:
-    type: inline
+    type: http
+    url: "https://raw.githubusercontent.com/dokodemodoas/mihomo-config/main/empty-provider.yaml"
     payload:
       - name: "__EMPTY_SUBSCRIPTION_2__"
         type: reject
@@ -130,7 +132,8 @@ proxy-providers:
       expected-status: 204
 
   订阅三:
-    type: inline
+    type: http
+    url: "https://raw.githubusercontent.com/dokodemodoas/mihomo-config/main/empty-provider.yaml"
     payload:
       - name: "__EMPTY_SUBSCRIPTION_3__"
         type: reject
