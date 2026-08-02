@@ -1,34 +1,34 @@
-# Mihomo 配置（Clash Verge Rev）
+# Mihomo Configuration for Clash Verge Rev
 
-这是一份使用 Sukka Ruleset 的公开 Mihomo 配置骨架。真实订阅地址不要写进本仓库，而应保存在 Clash Verge Rev 的本地 Merge 覆写中。
+This is a public Mihomo configuration template using the Sukka Ruleset. Keep real subscription URLs in a local Clash Verge Rev Merge override instead of committing them to this repository.
 
-## 导入配置
+## Import the configuration
 
-在 Clash Verge Rev 中添加下面的远程配置地址：
+Add the following remote profile URL in Clash Verge Rev:
 
 ```text
 https://raw.githubusercontent.com/dokodemodoas/mihomo-config/refs/heads/main/mihomo-sukkaw-clash-verge.yaml
 ```
 
-## 添加订阅
+## Add subscriptions
 
-在 Clash Verge Rev 的“全局扩展覆写 / Merge”中添加以下内容；只有一个或两个订阅时，删除不需要的槽位即可：
+Add the following to Clash Verge Rev Global Extension Merge. Remove any unused entries when using only one or two subscriptions.
 
 ```yaml
 proxy-providers:
-  订阅一:
-    url: "你的订阅地址 1"
-  订阅二:
-    url: "你的订阅地址 2"
-  订阅三:
-    url: "你的订阅地址 3"
+  Subscription-1:
+    url: "YOUR_SUBSCRIPTION_URL_1"
+  Subscription-2:
+    url: "YOUR_SUBSCRIPTION_URL_2"
+  Subscription-3:
+    url: "YOUR_SUBSCRIPTION_URL_3"
 ```
 
-配置中的所有节点策略组都会汇总这三个 provider。未填写的槽位使用不可连接占位节点，并会被策略组过滤。不同 provider 的节点会自动添加 `[订阅一]`、`[订阅二]`、`[订阅三]` 前缀，以避免重名。
+All provider-backed policy groups aggregate these three providers. Unused slots use a non-routable placeholder node that is filtered from policy groups. Proxy names receive `[Subscription-1]`, `[Subscription-2]`, or `[Subscription-3]` prefixes to prevent collisions.
 
-订阅地址需要返回 Mihomo 可识别的 Clash YAML、URI 或 Base64 节点订阅内容。
+Each URL must return Clash/Mihomo YAML, URI, or Base64 node subscription content.
 
-## 文件
+## Files
 
-- `mihomo-sukkaw-clash-verge.yaml`：主配置。
-- `empty-provider.yaml`：未使用订阅槽位的安全占位 provider。
+- `mihomo-sukkaw-clash-verge.yaml`: main configuration.
+- `empty-provider.yaml`: safe placeholder for unused subscription slots.
