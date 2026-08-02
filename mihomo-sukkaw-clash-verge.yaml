@@ -1,14 +1,14 @@
 # Sukka Ruleset + Mihomo configuration for Clash Verge Rev
 #
-# 使用前必须完成：
-# 1. 本文件预留“订阅一 / 订阅二 / 订阅三”三个空槽位。
-# 2. 在 Clash Verge Rev 的“全局扩展覆写 / Merge”中，只填写需要槽位的 url；
-#    未使用的槽位指向公开的不可连接占位 provider，真实订阅地址只留在本机。
-# 3. 订阅地址必须返回 Clash/Mihomo YAML、URI 或 Base64 节点订阅内容，而不是网页或登录地址。
-# 4. 不要把 rules 中的任何 IP 类规则移动到 Non-IP 规则之前。
+# Before use:
+# 1. This file provides three empty slots: Subscription-1, Subscription-2, and Subscription-3.
+# 2. In Clash Verge Rev Global Extension Merge, override only the url of each slot you use.
+#    Unused slots point to a public non-routable placeholder provider; real URLs remain local.
+# 3. Each URL must return Clash/Mihomo YAML, URI, or Base64 node subscription content.
+# 4. Keep every IP rule after all non-IP rules in the rules section.
 #
-# 默认行为：国内/局域网直连，国外流量走“节点选择”，广告与恶意域名拦截。
-# 规则下载使用 Sukka README 中提供的中国大陆官方镜像。
+# Default behavior: domestic and LAN traffic is direct; other traffic uses Proxy; ads and malware are blocked.
+# Rule downloads use the mainland China mirror listed in the Sukka README.
 
 mixed-port: 7890
 allow-lan: false
@@ -22,7 +22,7 @@ profile:
   store-selected: true
   store-fake-ip: true
 
-# 可在 Clash Verge Rev 界面中启用 TUN；这里默认关闭，避免首次导入时要求系统权限。
+# TUN can be enabled in Clash Verge Rev; it is disabled here to avoid requesting system access on first import.
 tun:
   enable: false
   stack: mixed
@@ -74,10 +74,10 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-  # 国外 DNS 显式经过代理策略组；节点域名与直连流量使用国内 DoH 完成启动闭环。
+  # External DNS explicitly uses Proxy; proxy hostnames and direct traffic use domestic DoH for bootstrap.
   nameserver:
-    - "https://1.1.1.1/dns-query#节点选择"
-    - "https://8.8.8.8/dns-query#节点选择"
+    - "https://1.1.1.1/dns-query#Proxy"
+    - "https://8.8.8.8/dns-query#Proxy"
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
@@ -87,7 +87,7 @@ dns:
   direct-nameserver-follow-policy: false
 
 proxy-providers:
-  订阅一:
+  Subscription-1:
     type: http
     url: "https://raw.githubusercontent.com/dokodemodoas/mihomo-config/main/empty-provider.yaml"
     payload:
@@ -100,7 +100,7 @@ proxy-providers:
       User-Agent:
         - "mihomo"
     override:
-      additional-prefix: "[订阅一] "
+      additional-prefix: "[Subscription-1] "
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
@@ -109,7 +109,7 @@ proxy-providers:
       lazy: true
       expected-status: 204
 
-  订阅二:
+  Subscription-2:
     type: http
     url: "https://raw.githubusercontent.com/dokodemodoas/mihomo-config/main/empty-provider.yaml"
     payload:
@@ -122,7 +122,7 @@ proxy-providers:
       User-Agent:
         - "mihomo"
     override:
-      additional-prefix: "[订阅二] "
+      additional-prefix: "[Subscription-2] "
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
@@ -131,7 +131,7 @@ proxy-providers:
       lazy: true
       expected-status: 204
 
-  订阅三:
+  Subscription-3:
     type: http
     url: "https://raw.githubusercontent.com/dokodemodoas/mihomo-config/main/empty-provider.yaml"
     payload:
@@ -144,7 +144,7 @@ proxy-providers:
       User-Agent:
         - "mihomo"
     override:
-      additional-prefix: "[订阅三] "
+      additional-prefix: "[Subscription-3] "
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
@@ -154,31 +154,31 @@ proxy-providers:
       expected-status: 204
 
 proxy-groups:
-  - name: "节点选择"
+  - name: "Proxy"
     type: select
     proxies:
-      - "自动选择"
-      - "香港节点"
-      - "台湾节点"
-      - "日本节点"
-      - "新加坡节点"
-      - "美国节点"
-      - "欧洲节点"
-      - "韩国节点"
-      - "其他节点"
+      - "Auto"
+      - "Hong Kong"
+      - "Taiwan"
+      - "Japan"
+      - "Singapore"
+      - "United States"
+      - "Europe"
+      - "South Korea"
+      - "Other"
       - DIRECT
     use:
-      - 订阅一
-      - 订阅二
-      - 订阅三
+      - Subscription-1
+      - Subscription-2
+      - Subscription-3
     exclude-filter: "__EMPTY_SUBSCRIPTION_"
 
-  - name: "自动选择"
+  - name: "Auto"
     type: url-test
     use:
-      - 订阅一
-      - 订阅二
-      - 订阅三
+      - Subscription-1
+      - Subscription-2
+      - Subscription-3
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 80
@@ -186,162 +186,162 @@ proxy-groups:
     timeout: 5000
     expected-status: 204
     empty-fallback: REJECT
-    exclude-filter: "(?i)(剩余|流量|套餐|到期|官网|网址|重置|工单|客服|订阅|群组|traffic|expire|official|__EMPTY_SUBSCRIPTION_)"
+    exclude-filter: "(?i)(\u5269\u4F59|\u6D41\u91CF|\u5957\u9910|\u5230\u671F|\u5B98\u7F51|\u7F51\u5740|\u91CD\u7F6E|\u5DE5\u5355|\u5BA2\u670D|\u8BA2\u9605|\u7FA4\u7EC4|traffic|expire|official|__EMPTY_SUBSCRIPTION_)"
 
-  - name: "香港节点"
+  - name: "Hong Kong"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(香港|港|HK|Hong[ _-]?Kong)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u9999\u6E2F|\u6E2F|HK|Hong[ _-]?Kong)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 80
     lazy: true
     empty-fallback: REJECT
 
-  - name: "台湾节点"
+  - name: "Taiwan"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(台湾|台灣|台北|新北|TW|Taiwan)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u53F0\u6E7E|\u53F0\u7063|\u53F0\u5317|\u65B0\u5317|TW|Taiwan)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 80
     lazy: true
     empty-fallback: REJECT
 
-  - name: "日本节点"
+  - name: "Japan"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(日本|东京|東京|大阪|JP|Japan)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u65E5\u672C|\u4E1C\u4EAC|\u6771\u4EAC|\u5927\u962A|JP|Japan)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 80
     lazy: true
     empty-fallback: REJECT
 
-  - name: "新加坡节点"
+  - name: "Singapore"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(新加坡|狮城|獅城|SG|Singapore)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u65B0\u52A0\u5761|\u72EE\u57CE|\u7345\u57CE|SG|Singapore)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 80
     lazy: true
     empty-fallback: REJECT
 
-  - name: "美国节点"
+  - name: "United States"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|西雅图|西雅圖|达拉斯|達拉斯|纽约|紐約|US|USA|United[ _-]?States)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u7F8E\u56FD|\u7F8E\u570B|\u6D1B\u6749\u77F6|\u6D1B\u6749\u78EF|\u5723\u4F55\u585E|\u8056\u4F55\u585E|\u897F\u96C5\u56FE|\u897F\u96C5\u5716|\u8FBE\u62C9\u65AF|\u9054\u62C9\u65AF|\u7EBD\u7EA6|\u7D10\u7D04|US|USA|United[ _-]?States)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
     lazy: true
     empty-fallback: REJECT
 
-  - name: "欧洲节点"
+  - name: "Europe"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(欧洲|歐洲|英国|英國|伦敦|倫敦|法国|法國|德国|德國|荷兰|荷蘭|瑞典|瑞士|UK|GB|France|Germany|Netherlands|Europe|EU)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u6B27\u6D32|\u6B50\u6D32|\u82F1\u56FD|\u82F1\u570B|\u4F26\u6566|\u502B\u6566|\u6CD5\u56FD|\u6CD5\u570B|\u5FB7\u56FD|\u5FB7\u570B|\u8377\u5170|\u8377\u862D|\u745E\u5178|\u745E\u58EB|UK|GB|France|Germany|Netherlands|Europe|EU)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
     lazy: true
     empty-fallback: REJECT
 
-  - name: "韩国节点"
+  - name: "South Korea"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    filter: "(?i)(韩国|韓國|首尔|首爾|KR|Korea|Seoul)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    filter: "(?i)(\u97E9\u56FD|\u97D3\u570B|\u9996\u5C14|\u9996\u723E|KR|Korea|Seoul)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
     lazy: true
     empty-fallback: REJECT
 
-  - name: "其他节点"
+  - name: "Other"
     type: url-test
-    use: [订阅一, 订阅二, 订阅三]
-    exclude-filter: "(?i)(香港|港|HK|Hong[ _-]?Kong|台湾|台灣|台北|TW|Taiwan|日本|东京|東京|大阪|JP|Japan|新加坡|狮城|獅城|SG|Singapore|美国|美國|US|USA|英国|英國|法国|法國|德国|德國|欧洲|歐洲|EU|韩国|韓國|KR|Korea|剩余|流量|套餐|到期|官网|网址|重置|工单|客服|订阅|群组|traffic|expire|official|__EMPTY_SUBSCRIPTION_)"
+    use: [Subscription-1, Subscription-2, Subscription-3]
+    exclude-filter: "(?i)(\u9999\u6E2F|\u6E2F|HK|Hong[ _-]?Kong|\u53F0\u6E7E|\u53F0\u7063|\u53F0\u5317|TW|Taiwan|\u65E5\u672C|\u4E1C\u4EAC|\u6771\u4EAC|\u5927\u962A|JP|Japan|\u65B0\u52A0\u5761|\u72EE\u57CE|\u7345\u57CE|SG|Singapore|\u7F8E\u56FD|\u7F8E\u570B|US|USA|\u82F1\u56FD|\u82F1\u570B|\u6CD5\u56FD|\u6CD5\u570B|\u5FB7\u56FD|\u5FB7\u570B|\u6B27\u6D32|\u6B50\u6D32|EU|\u97E9\u56FD|\u97D3\u570B|KR|Korea|\u5269\u4F59|\u6D41\u91CF|\u5957\u9910|\u5230\u671F|\u5B98\u7F51|\u7F51\u5740|\u91CD\u7F6E|\u5DE5\u5355|\u5BA2\u670D|\u8BA2\u9605|\u7FA4\u7EC4|traffic|expire|official|__EMPTY_SUBSCRIPTION_)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
     lazy: true
     empty-fallback: REJECT
 
-  - name: "广告拦截"
+  - name: "Ad Block"
     type: select
     proxies: [REJECT, DIRECT]
 
-  - name: "静默拦截"
+  - name: "Reject Drop"
     type: select
     proxies: [REJECT-DROP, REJECT, DIRECT]
 
-  - name: "搜狗保护"
+  - name: "Sogou Protection"
     type: select
     proxies: [REJECT, DIRECT]
 
-  - name: "AI 服务"
+  - name: "AI Services"
     type: select
-    proxies: [节点选择, 美国节点, 新加坡节点, 日本节点, 台湾节点, DIRECT]
+    proxies: [Proxy, United States, Singapore, Japan, Taiwan, DIRECT]
 
   - name: "Telegram"
     type: select
-    proxies: [节点选择, 新加坡节点, 香港节点, 日本节点, 美国节点, DIRECT]
+    proxies: [Proxy, Singapore, Hong Kong, Japan, United States, DIRECT]
 
-  - name: "北美流媒体"
+  - name: "Streaming US"
     type: select
-    proxies: [美国节点, 节点选择, DIRECT]
+    proxies: [United States, Proxy, DIRECT]
 
-  - name: "欧洲流媒体"
+  - name: "Streaming EU"
     type: select
-    proxies: [欧洲节点, 节点选择, DIRECT]
+    proxies: [Europe, Proxy, DIRECT]
 
-  - name: "日本流媒体"
+  - name: "Streaming JP"
     type: select
-    proxies: [日本节点, 节点选择, DIRECT]
+    proxies: [Japan, Proxy, DIRECT]
 
-  - name: "韩国流媒体"
+  - name: "Streaming KR"
     type: select
-    proxies: [韩国节点, 节点选择, DIRECT]
+    proxies: [South Korea, Proxy, DIRECT]
 
-  - name: "香港流媒体"
+  - name: "Streaming HK"
     type: select
-    proxies: [香港节点, 节点选择, DIRECT]
+    proxies: [Hong Kong, Proxy, DIRECT]
 
-  - name: "台湾流媒体"
+  - name: "Streaming TW"
     type: select
-    proxies: [台湾节点, 节点选择, DIRECT]
+    proxies: [Taiwan, Proxy, DIRECT]
 
-  - name: "流媒体"
+  - name: "Streaming"
     type: select
-    proxies: [节点选择, 香港节点, 台湾节点, 日本节点, 新加坡节点, 美国节点, DIRECT]
+    proxies: [Proxy, Hong Kong, Taiwan, Japan, Singapore, United States, DIRECT]
 
   - name: "CDN"
     type: select
-    proxies: [节点选择, 自动选择, DIRECT]
+    proxies: [Proxy, Auto, DIRECT]
 
-  - name: "Apple 服务"
+  - name: "Apple Services"
     type: select
-    proxies: [DIRECT, 节点选择]
+    proxies: [DIRECT, Proxy]
 
-  - name: "Microsoft 服务"
+  - name: "Microsoft Services"
     type: select
-    proxies: [DIRECT, 节点选择]
+    proxies: [DIRECT, Proxy]
 
-  - name: "网易云音乐"
+  - name: "NetEase Music"
     type: select
-    proxies: [DIRECT, 节点选择]
+    proxies: [DIRECT, Proxy]
 
-  - name: "软件下载"
+  - name: "Software Download"
     type: select
-    proxies: [DIRECT, 节点选择]
+    proxies: [DIRECT, Proxy]
 
-  - name: "网络测速"
+  - name: "Speedtest"
     type: select
-    proxies: [DIRECT, 节点选择, 香港节点, 台湾节点, 日本节点, 新加坡节点, 美国节点]
+    proxies: [DIRECT, Proxy, Hong Kong, Taiwan, Japan, Singapore, United States]
 
 rule-providers:
-  # 广告、跟踪、恶意软件与钓鱼拦截。未启用 reject_extra/reject_phishing，避免 Mihomo 内存占用过高。
+  # Block ads, tracking, malware, and phishing. reject_extra/reject_phishing stay disabled to limit memory use.
   reject_non_ip_no_drop:
     type: http
     behavior: classical
@@ -711,74 +711,74 @@ rule-providers:
 
 rules:
   # -------------------- DomainSet / Non-IP --------------------
-  # 必须全部位于任何 IP-CIDR、IP-ASN、GEOIP 或 IP 类 RULE-SET 之前。
+  # All entries below must remain before every IP-CIDR, IP-ASN, GEOIP, or IP-type RULE-SET rule.
   - DOMAIN,localhost,DIRECT
   - DOMAIN-SUFFIX,local,DIRECT
 
   # Reject
-  - RULE-SET,reject_non_ip_drop,静默拦截
-  - RULE-SET,reject_domainset,广告拦截
-  - RULE-SET,reject_non_ip,广告拦截
-  - RULE-SET,reject_non_ip_no_drop,广告拦截
+  - RULE-SET,reject_non_ip_drop,Reject Drop
+  - RULE-SET,reject_domainset,Ad Block
+  - RULE-SET,reject_non_ip,Ad Block
+  - RULE-SET,reject_non_ip_no_drop,Ad Block
 
-  # 搜狗输入法隐私保护
-  - RULE-SET,sogouinput,搜狗保护
+  # Sogou Input privacy protection
+  - RULE-SET,sogouinput,Sogou Protection
 
   # Speedtest / CDN
-  - RULE-SET,speedtest_domainset,网络测速
+  - RULE-SET,speedtest_domainset,Speedtest
   - RULE-SET,cdn_domainset,CDN
   - RULE-SET,cdn_non_ip,CDN
 
-  # 流媒体：先匹配地区规则，再匹配汇总规则
-  - RULE-SET,stream_us_non_ip,北美流媒体
-  - RULE-SET,stream_eu_non_ip,欧洲流媒体
-  - RULE-SET,stream_jp_non_ip,日本流媒体
-  - RULE-SET,stream_kr_non_ip,韩国流媒体
-  - RULE-SET,stream_hk_non_ip,香港流媒体
-  - RULE-SET,stream_tw_non_ip,台湾流媒体
-  - RULE-SET,stream_non_ip,流媒体
+  # Streaming: match regional rules before the aggregate rule.
+  - RULE-SET,stream_us_non_ip,Streaming US
+  - RULE-SET,stream_eu_non_ip,Streaming EU
+  - RULE-SET,stream_jp_non_ip,Streaming JP
+  - RULE-SET,stream_kr_non_ip,Streaming KR
+  - RULE-SET,stream_hk_non_ip,Streaming HK
+  - RULE-SET,stream_tw_non_ip,Streaming TW
+  - RULE-SET,stream_non_ip,Streaming
 
   # AI / Telegram
-  - RULE-SET,ai_non_ip,AI 服务
-  - RULE-SET,apple_intelligence_non_ip,AI 服务
+  - RULE-SET,ai_non_ip,AI Services
+  - RULE-SET,apple_intelligence_non_ip,AI Services
   - RULE-SET,telegram_non_ip,Telegram
 
   # Apple / Microsoft
   - RULE-SET,apple_cdn,DIRECT
-  - RULE-SET,apple_services,Apple 服务
+  - RULE-SET,apple_services,Apple Services
   - RULE-SET,apple_cn,DIRECT
   - RULE-SET,microsoft_cdn,DIRECT
-  - RULE-SET,microsoft_non_ip,Microsoft 服务
+  - RULE-SET,microsoft_non_ip,Microsoft Services
 
-  # 网易云、下载、局域网
-  - RULE-SET,neteasemusic_non_ip,网易云音乐
-  - RULE-SET,download_domainset,软件下载
-  - RULE-SET,download_non_ip,软件下载
+  # NetEase Music, downloads, and LAN
+  - RULE-SET,neteasemusic_non_ip,NetEase Music
+  - RULE-SET,download_domainset,Software Download
+  - RULE-SET,download_non_ip,Software Download
   - RULE-SET,lan_non_ip,DIRECT
 
-  # 国内 / 指定直连 / 国外
+  # Domestic, explicitly direct, and global traffic
   - RULE-SET,domestic_non_ip,DIRECT
   - RULE-SET,direct_non_ip,DIRECT
-  - RULE-SET,global_non_ip,节点选择
+  - RULE-SET,global_non_ip,Proxy
 
   # ------------------------- IP -------------------------------
-  # SukkaW 明确要求：从这里开始才可以出现任何 IP 类规则。
-  - RULE-SET,reject_ip,静默拦截
+  # SukkaW requires every IP-type rule to start only after this point.
+  - RULE-SET,reject_ip,Reject Drop
 
-  - RULE-SET,stream_us_ip,北美流媒体
-  - RULE-SET,stream_eu_ip,欧洲流媒体
-  - RULE-SET,stream_jp_ip,日本流媒体
-  - RULE-SET,stream_kr_ip,韩国流媒体
-  - RULE-SET,stream_hk_ip,香港流媒体
-  - RULE-SET,stream_tw_ip,台湾流媒体
-  - RULE-SET,stream_ip,流媒体
+  - RULE-SET,stream_us_ip,Streaming US
+  - RULE-SET,stream_eu_ip,Streaming EU
+  - RULE-SET,stream_jp_ip,Streaming JP
+  - RULE-SET,stream_kr_ip,Streaming KR
+  - RULE-SET,stream_hk_ip,Streaming HK
+  - RULE-SET,stream_tw_ip,Streaming TW
+  - RULE-SET,stream_ip,Streaming
 
   - RULE-SET,telegram_ip,Telegram
-  - RULE-SET,neteasemusic_ip,网易云音乐
+  - RULE-SET,neteasemusic_ip,NetEase Music
   - RULE-SET,lan_ip,DIRECT
   - RULE-SET,domestic_ip,DIRECT
   - RULE-SET,china_ip,DIRECT
   - RULE-SET,china_ip_ipv6,DIRECT
 
-  # 未命中的流量统一交给主策略组。
-  - MATCH,节点选择
+  # Send unmatched traffic to the primary policy group.
+  - MATCH,Proxy
