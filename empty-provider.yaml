@@ -1,0 +1,5 @@
+# Safe placeholder for unused subscription slots.
+# The main configuration filters this node from every provider-backed group.
+proxies:
+  - name: "__EMPTY_SUBSCRIPTION__"
+    type: reject
