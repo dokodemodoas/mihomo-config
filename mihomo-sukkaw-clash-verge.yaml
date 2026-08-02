@@ -153,192 +153,79 @@ proxy-providers:
       lazy: true
       expected-status: 204
 
+x-region-url-test: &region-url-test
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
+  lazy: true
+  timeout: 5000
+  expected-status: 204
+  empty-fallback: REJECT
+  hidden: true
+
+x-region-fallback: &region-fallback
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  lazy: true
+  timeout: 5000
+  max-failed-times: 2
+  expected-status: 204
+  empty-fallback: REJECT
+
+x-filter-hk: &filter-hk "(?i)(\u9999\u6E2F|\u6E2F\u6DF1|\u6DF1\u6E2F|\u6CAA\u6E2F|\u5E7F\u6E2F|\u9678\u6E2F|Hong[ _-]?Kong|🇭🇰|(^|[^A-Za-z])(HK|HKG)([^A-Za-z]|$))"
+x-filter-tw: &filter-tw "(?i)(\u53F0\u6E7E|\u53F0\u7063|\u53F0\u5317|\u53F0\u4E2D|\u53F0\u5357|\u53F0\u4E1C|\u7063\u7063|Taiwan|Taipei|🇹🇼|(^|[^A-Za-z])(TW|TPE|KHH|TSA)([^A-Za-z]|$))"
+x-filter-jp: &filter-jp "(?i)(\u65E5\u672C|\u4E1C\u4EAC|\u6771\u4EAC|\u5927\u962A|\u4EAC\u90FD|\u795E\u5948\u5DDD|\u57FC\u7389|Japan|Tokyo|🇯🇵|(^|[^A-Za-z])(JP|NRT|HND|KIX|CTS|FUK)([^A-Za-z]|$))"
+x-filter-sg: &filter-sg "(?i)(\u65B0\u52A0\u5761|\u5761\u53BF|\u5761\u7E23|\u72EE\u57CE|\u7345\u57CE|Singapore|🇸🇬|(^|[^A-Za-z])(SG|SIN|XSP)([^A-Za-z]|$))"
+x-filter-us: &filter-us "(?i)(\u7F8E\u56FD|\u7F8E\u570B|\u7F8E\u4E1C|\u7F8E\u6771|\u7F8E\u897F|\u7F8E\u4E2D|\u7F8E\u5357|\u6D1B\u6749\u77F6|\u6D1B\u6749\u78EF|\u5723\u4F55\u585E|\u8056\u4F55\u585E|\u897F\u96C5\u56FE|\u897F\u96C5\u5716|\u8FBE\u62C9\u65AF|\u9054\u62C9\u65AF|\u7EBD\u7EA6|\u7D10\u7D04|America|United[ _-]?States|🇺🇸|(^|[^A-Za-z])(US|USA|LAX|SFO|JFK|SJC)([^A-Za-z]|$))"
+x-filter-eu: &filter-eu "(?i)(\u6B27\u6D32|\u6B50\u6D32|\u82F1\u56FD|\u82F1\u570B|\u4F26\u6566|\u502B\u6566|\u6CD5\u56FD|\u6CD5\u570B|\u5FB7\u56FD|\u5FB7\u570B|\u8377\u5170|\u8377\u862D|\u745E\u5178|\u745E\u58EB|Europe|European|United[ _-]?Kingdom|London|France|Paris|Germany|Berlin|Netherlands|Amsterdam|Sweden|Switzerland|Italy|Spain|Poland|🇬🇧|🇫🇷|🇩🇪|🇳🇱|(^|[^A-Za-z])(EU|UK|GB|DE|FR|NL|IT|ES|SE|CH|PL)([^A-Za-z]|$))"
+x-filter-kr: &filter-kr "(?i)(\u97E9\u56FD|\u97D3\u570B|\u9996\u5C14|\u9996\u723E|\u5357\u671D\u9C9C|\u5357\u671D\u9BAE|Korea|Seoul|🇰🇷|(^|[^A-Za-z])(KR|ICN|GMP|PUS)([^A-Za-z]|$))"
+x-filter-other: &filter-other "(?i)(\u9999\u6E2F|\u6E2F\u6DF1|\u6DF1\u6E2F|\u6CAA\u6E2F|\u5E7F\u6E2F|\u9678\u6E2F|Hong[ _-]?Kong|🇭🇰|(^|[^A-Za-z])(HK|HKG)([^A-Za-z]|$)|\u53F0\u6E7E|\u53F0\u7063|\u53F0\u5317|\u53F0\u4E2D|\u53F0\u5357|\u53F0\u4E1C|\u7063\u7063|Taiwan|Taipei|🇹🇼|(^|[^A-Za-z])(TW|TPE|KHH|TSA)([^A-Za-z]|$)|\u65E5\u672C|\u4E1C\u4EAC|\u6771\u4EAC|\u5927\u962A|\u4EAC\u90FD|\u795E\u5948\u5DDD|\u57FC\u7389|Japan|Tokyo|🇯🇵|(^|[^A-Za-z])(JP|NRT|HND|KIX|CTS|FUK)([^A-Za-z]|$)|\u65B0\u52A0\u5761|\u5761\u53BF|\u5761\u7E23|\u72EE\u57CE|\u7345\u57CE|Singapore|🇸🇬|(^|[^A-Za-z])(SG|SIN|XSP)([^A-Za-z]|$)|\u7F8E\u56FD|\u7F8E\u570B|\u7F8E\u4E1C|\u7F8E\u6771|\u7F8E\u897F|\u7F8E\u4E2D|\u7F8E\u5357|\u6D1B\u6749\u77F6|\u6D1B\u6749\u78EF|\u5723\u4F55\u585E|\u8056\u4F55\u585E|\u897F\u96C5\u56FE|\u897F\u96C5\u5716|\u8FBE\u62C9\u65AF|\u9054\u62C9\u65AF|\u7EBD\u7EA6|\u7D10\u7D04|America|United[ _-]?States|🇺🇸|(^|[^A-Za-z])(US|USA|LAX|SFO|JFK|SJC)([^A-Za-z]|$)|\u6B27\u6D32|\u6B50\u6D32|\u82F1\u56FD|\u82F1\u570B|\u4F26\u6566|\u502B\u6566|\u6CD5\u56FD|\u6CD5\u570B|\u5FB7\u56FD|\u5FB7\u570B|\u8377\u5170|\u8377\u862D|\u745E\u5178|\u745E\u58EB|Europe|European|United[ _-]?Kingdom|London|France|Paris|Germany|Berlin|Netherlands|Amsterdam|Sweden|Switzerland|Italy|Spain|Poland|🇬🇧|🇫🇷|🇩🇪|🇳🇱|(^|[^A-Za-z])(EU|UK|GB|DE|FR|NL|IT|ES|SE|CH|PL)([^A-Za-z]|$)|\u97E9\u56FD|\u97D3\u570B|\u9996\u5C14|\u9996\u723E|\u5357\u671D\u9C9C|\u5357\u671D\u9BAE|Korea|Seoul|🇰🇷|(^|[^A-Za-z])(KR|ICN|GMP|PUS)([^A-Za-z]|$)|\u5269\u4F59|\u6D41\u91CF|\u5957\u9910|\u5230\u671F|\u5B98\u7F51|\u7F51\u5740|\u91CD\u7F6E|\u5DE5\u5355|\u5BA2\u670D|\u8BA2\u9605|\u7FA4\u7EC4|traffic|expire|official|website|customer|__EMPTY_SUBSCRIPTION_)"
+
 proxy-groups:
-  - name: "Proxy"
-    type: select
-    proxies:
-      - "Auto"
-      - "Hong Kong"
-      - "Taiwan"
-      - "Japan"
-      - "Singapore"
-      - "United States"
-      - "Europe"
-      - "South Korea"
-      - "Other"
-      - DIRECT
-    use:
-      - Subscription-1
-      - Subscription-2
-      - Subscription-3
-    exclude-filter: "__EMPTY_SUBSCRIPTION_"
+  - {name: "Proxy", type: select, proxies: ["Hong Kong", "Taiwan", "Japan", "Singapore", "United States", "Europe", "South Korea", "Other Regions", DIRECT]}
 
-  - name: "Auto"
-    type: url-test
-    use:
-      - Subscription-1
-      - Subscription-2
-      - Subscription-3
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 80
-    lazy: true
-    timeout: 5000
-    expected-status: 204
-    empty-fallback: REJECT
-    exclude-filter: "(?i)(\u5269\u4F59|\u6D41\u91CF|\u5957\u9910|\u5230\u671F|\u5B98\u7F51|\u7F51\u5740|\u91CD\u7F6E|\u5DE5\u5355|\u5BA2\u670D|\u8BA2\u9605|\u7FA4\u7EC4|traffic|expire|official|__EMPTY_SUBSCRIPTION_)"
+  - {name: "Hong Kong", <<: *region-fallback, proxies: ["HK-S1 Auto", "HK-S2 Auto", "HK-S3 Auto"]}
+  - {name: "Taiwan", <<: *region-fallback, proxies: ["TW-S1 Auto", "TW-S2 Auto", "TW-S3 Auto"]}
+  - {name: "Japan", <<: *region-fallback, proxies: ["JP-S1 Auto", "JP-S2 Auto", "JP-S3 Auto"]}
+  - {name: "Singapore", <<: *region-fallback, proxies: ["SG-S1 Auto", "SG-S2 Auto", "SG-S3 Auto"]}
+  - {name: "United States", <<: *region-fallback, proxies: ["US-S1 Auto", "US-S2 Auto", "US-S3 Auto"]}
+  - {name: "Europe", <<: *region-fallback, proxies: ["EU-S1 Auto", "EU-S2 Auto", "EU-S3 Auto"]}
+  - {name: "South Korea", <<: *region-fallback, proxies: ["KR-S1 Auto", "KR-S2 Auto", "KR-S3 Auto"]}
+  - {name: "Other Regions", <<: *region-fallback, proxies: ["OTHER-S1 Auto", "OTHER-S2 Auto", "OTHER-S3 Auto"]}
 
-  - name: "Hong Kong"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u9999\u6E2F|\u6E2F|HK|Hong[ _-]?Kong)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 80
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "HK-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-hk}
+  - {name: "HK-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-hk}
+  - {name: "HK-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-hk}
 
-  - name: "Taiwan"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u53F0\u6E7E|\u53F0\u7063|\u53F0\u5317|\u65B0\u5317|TW|Taiwan)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 80
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "TW-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-tw}
+  - {name: "TW-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-tw}
+  - {name: "TW-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-tw}
 
-  - name: "Japan"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u65E5\u672C|\u4E1C\u4EAC|\u6771\u4EAC|\u5927\u962A|JP|Japan)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 80
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "JP-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-jp}
+  - {name: "JP-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-jp}
+  - {name: "JP-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-jp}
 
-  - name: "Singapore"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u65B0\u52A0\u5761|\u72EE\u57CE|\u7345\u57CE|SG|Singapore)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 80
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "SG-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-sg}
+  - {name: "SG-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-sg}
+  - {name: "SG-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-sg}
 
-  - name: "United States"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u7F8E\u56FD|\u7F8E\u570B|\u6D1B\u6749\u77F6|\u6D1B\u6749\u78EF|\u5723\u4F55\u585E|\u8056\u4F55\u585E|\u897F\u96C5\u56FE|\u897F\u96C5\u5716|\u8FBE\u62C9\u65AF|\u9054\u62C9\u65AF|\u7EBD\u7EA6|\u7D10\u7D04|US|USA|United[ _-]?States)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 100
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "US-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-us}
+  - {name: "US-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-us}
+  - {name: "US-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-us}
 
-  - name: "Europe"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u6B27\u6D32|\u6B50\u6D32|\u82F1\u56FD|\u82F1\u570B|\u4F26\u6566|\u502B\u6566|\u6CD5\u56FD|\u6CD5\u570B|\u5FB7\u56FD|\u5FB7\u570B|\u8377\u5170|\u8377\u862D|\u745E\u5178|\u745E\u58EB|UK|GB|France|Germany|Netherlands|Europe|EU)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 100
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "EU-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-eu}
+  - {name: "EU-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-eu}
+  - {name: "EU-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-eu}
 
-  - name: "South Korea"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    filter: "(?i)(\u97E9\u56FD|\u97D3\u570B|\u9996\u5C14|\u9996\u723E|KR|Korea|Seoul)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 100
-    lazy: true
-    empty-fallback: REJECT
+  - {name: "KR-S1 Auto", <<: *region-url-test, use: [Subscription-1], filter: *filter-kr}
+  - {name: "KR-S2 Auto", <<: *region-url-test, use: [Subscription-2], filter: *filter-kr}
+  - {name: "KR-S3 Auto", <<: *region-url-test, use: [Subscription-3], filter: *filter-kr}
 
-  - name: "Other"
-    type: url-test
-    use: [Subscription-1, Subscription-2, Subscription-3]
-    exclude-filter: "(?i)(\u9999\u6E2F|\u6E2F|HK|Hong[ _-]?Kong|\u53F0\u6E7E|\u53F0\u7063|\u53F0\u5317|TW|Taiwan|\u65E5\u672C|\u4E1C\u4EAC|\u6771\u4EAC|\u5927\u962A|JP|Japan|\u65B0\u52A0\u5761|\u72EE\u57CE|\u7345\u57CE|SG|Singapore|\u7F8E\u56FD|\u7F8E\u570B|US|USA|\u82F1\u56FD|\u82F1\u570B|\u6CD5\u56FD|\u6CD5\u570B|\u5FB7\u56FD|\u5FB7\u570B|\u6B27\u6D32|\u6B50\u6D32|EU|\u97E9\u56FD|\u97D3\u570B|KR|Korea|\u5269\u4F59|\u6D41\u91CF|\u5957\u9910|\u5230\u671F|\u5B98\u7F51|\u7F51\u5740|\u91CD\u7F6E|\u5DE5\u5355|\u5BA2\u670D|\u8BA2\u9605|\u7FA4\u7EC4|traffic|expire|official|__EMPTY_SUBSCRIPTION_)"
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 100
-    lazy: true
-    empty-fallback: REJECT
-
-  - name: "Ad Block"
-    type: select
-    proxies: [REJECT, DIRECT]
-
-  - name: "Reject Drop"
-    type: select
-    proxies: [REJECT-DROP, REJECT, DIRECT]
-
-  - name: "Sogou Protection"
-    type: select
-    proxies: [REJECT, DIRECT]
-
-  - name: "AI Services"
-    type: select
-    proxies: [Proxy, United States, Singapore, Japan, Taiwan, DIRECT]
-
-  - name: "Telegram"
-    type: select
-    proxies: [Proxy, Singapore, Hong Kong, Japan, United States, DIRECT]
-
-  - name: "Streaming US"
-    type: select
-    proxies: [United States, Proxy, DIRECT]
-
-  - name: "Streaming EU"
-    type: select
-    proxies: [Europe, Proxy, DIRECT]
-
-  - name: "Streaming JP"
-    type: select
-    proxies: [Japan, Proxy, DIRECT]
-
-  - name: "Streaming KR"
-    type: select
-    proxies: [South Korea, Proxy, DIRECT]
-
-  - name: "Streaming HK"
-    type: select
-    proxies: [Hong Kong, Proxy, DIRECT]
-
-  - name: "Streaming TW"
-    type: select
-    proxies: [Taiwan, Proxy, DIRECT]
-
-  - name: "Streaming"
-    type: select
-    proxies: [Proxy, Hong Kong, Taiwan, Japan, Singapore, United States, DIRECT]
-
-  - name: "CDN"
-    type: select
-    proxies: [Proxy, Auto, DIRECT]
-
-  - name: "Apple Services"
-    type: select
-    proxies: [DIRECT, Proxy]
-
-  - name: "Microsoft Services"
-    type: select
-    proxies: [DIRECT, Proxy]
-
-  - name: "NetEase Music"
-    type: select
-    proxies: [DIRECT, Proxy]
-
-  - name: "Software Download"
-    type: select
-    proxies: [DIRECT, Proxy]
-
-  - name: "Speedtest"
-    type: select
-    proxies: [DIRECT, Proxy, Hong Kong, Taiwan, Japan, Singapore, United States]
+  - {name: "OTHER-S1 Auto", <<: *region-url-test, use: [Subscription-1], exclude-filter: *filter-other}
+  - {name: "OTHER-S2 Auto", <<: *region-url-test, use: [Subscription-2], exclude-filter: *filter-other}
+  - {name: "OTHER-S3 Auto", <<: *region-url-test, use: [Subscription-3], exclude-filter: *filter-other}
 
 rule-providers:
   # Block ads, tracking, malware, and phishing. reject_extra/reject_phishing stay disabled to limit memory use.
@@ -716,44 +603,44 @@ rules:
   - DOMAIN-SUFFIX,local,DIRECT
 
   # Reject
-  - RULE-SET,reject_non_ip_drop,Reject Drop
-  - RULE-SET,reject_domainset,Ad Block
-  - RULE-SET,reject_non_ip,Ad Block
-  - RULE-SET,reject_non_ip_no_drop,Ad Block
+  - RULE-SET,reject_non_ip_drop,REJECT-DROP
+  - RULE-SET,reject_domainset,REJECT
+  - RULE-SET,reject_non_ip,REJECT
+  - RULE-SET,reject_non_ip_no_drop,REJECT
 
   # Sogou Input privacy protection
-  - RULE-SET,sogouinput,Sogou Protection
+  - RULE-SET,sogouinput,REJECT
 
   # Speedtest / CDN
-  - RULE-SET,speedtest_domainset,Speedtest
-  - RULE-SET,cdn_domainset,CDN
-  - RULE-SET,cdn_non_ip,CDN
+  - RULE-SET,speedtest_domainset,DIRECT
+  - RULE-SET,cdn_domainset,Proxy
+  - RULE-SET,cdn_non_ip,Proxy
 
   # Streaming: match regional rules before the aggregate rule.
-  - RULE-SET,stream_us_non_ip,Streaming US
-  - RULE-SET,stream_eu_non_ip,Streaming EU
-  - RULE-SET,stream_jp_non_ip,Streaming JP
-  - RULE-SET,stream_kr_non_ip,Streaming KR
-  - RULE-SET,stream_hk_non_ip,Streaming HK
-  - RULE-SET,stream_tw_non_ip,Streaming TW
-  - RULE-SET,stream_non_ip,Streaming
+  - RULE-SET,stream_us_non_ip,United States
+  - RULE-SET,stream_eu_non_ip,Europe
+  - RULE-SET,stream_jp_non_ip,Japan
+  - RULE-SET,stream_kr_non_ip,South Korea
+  - RULE-SET,stream_hk_non_ip,Hong Kong
+  - RULE-SET,stream_tw_non_ip,Taiwan
+  - RULE-SET,stream_non_ip,Proxy
 
   # AI / Telegram
-  - RULE-SET,ai_non_ip,AI Services
-  - RULE-SET,apple_intelligence_non_ip,AI Services
-  - RULE-SET,telegram_non_ip,Telegram
+  - RULE-SET,ai_non_ip,Proxy
+  - RULE-SET,apple_intelligence_non_ip,Proxy
+  - RULE-SET,telegram_non_ip,Proxy
 
   # Apple / Microsoft
   - RULE-SET,apple_cdn,DIRECT
-  - RULE-SET,apple_services,Apple Services
+  - RULE-SET,apple_services,DIRECT
   - RULE-SET,apple_cn,DIRECT
   - RULE-SET,microsoft_cdn,DIRECT
-  - RULE-SET,microsoft_non_ip,Microsoft Services
+  - RULE-SET,microsoft_non_ip,DIRECT
 
   # NetEase Music, downloads, and LAN
-  - RULE-SET,neteasemusic_non_ip,NetEase Music
-  - RULE-SET,download_domainset,Software Download
-  - RULE-SET,download_non_ip,Software Download
+  - RULE-SET,neteasemusic_non_ip,DIRECT
+  - RULE-SET,download_domainset,DIRECT
+  - RULE-SET,download_non_ip,DIRECT
   - RULE-SET,lan_non_ip,DIRECT
 
   # Domestic, explicitly direct, and global traffic
@@ -763,18 +650,18 @@ rules:
 
   # ------------------------- IP -------------------------------
   # SukkaW requires every IP-type rule to start only after this point.
-  - RULE-SET,reject_ip,Reject Drop
+  - RULE-SET,reject_ip,REJECT-DROP
 
-  - RULE-SET,stream_us_ip,Streaming US
-  - RULE-SET,stream_eu_ip,Streaming EU
-  - RULE-SET,stream_jp_ip,Streaming JP
-  - RULE-SET,stream_kr_ip,Streaming KR
-  - RULE-SET,stream_hk_ip,Streaming HK
-  - RULE-SET,stream_tw_ip,Streaming TW
-  - RULE-SET,stream_ip,Streaming
+  - RULE-SET,stream_us_ip,United States
+  - RULE-SET,stream_eu_ip,Europe
+  - RULE-SET,stream_jp_ip,Japan
+  - RULE-SET,stream_kr_ip,South Korea
+  - RULE-SET,stream_hk_ip,Hong Kong
+  - RULE-SET,stream_tw_ip,Taiwan
+  - RULE-SET,stream_ip,Proxy
 
-  - RULE-SET,telegram_ip,Telegram
-  - RULE-SET,neteasemusic_ip,NetEase Music
+  - RULE-SET,telegram_ip,Proxy
+  - RULE-SET,neteasemusic_ip,DIRECT
   - RULE-SET,lan_ip,DIRECT
   - RULE-SET,domestic_ip,DIRECT
   - RULE-SET,china_ip,DIRECT
