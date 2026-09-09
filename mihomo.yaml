@@ -1,0 +1,293 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# Enable TUN in your client when you need device-wide routing.
+tun:
+  enable: false
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '+.lan'
+    - '+.local'
+    - '+.mujika.node'
+    - '*.staticlane.org'
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  # Apply the same overrides to normal queries and proxy-server resolution.
+  nameserver-policy: &provider-dns
+    '+.mujika.node':
+      - https://pb-dns.submujika.xyz:8443/dns-query/6sxponiwe820
+    '*.staticlane.org':
+      - https://edge1.ashnet.cc/dns-query
+  proxy-server-nameserver-policy: *provider-dns
+
+proxy-providers:
+  Subscription:
+    type: http
+    url: "https://example.com/REPLACE_WITH_YOUR_CLASH_SUBSCRIPTION_URL"
+    path: ./providers/subscription.yaml
+    interval: 86400
+    proxy: DIRECT
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+
+proxy-groups:
+  - name: "Ad Block"
+    type: "select"
+    proxies: ["REJECT", "DIRECT"]
+
+  - name: "AI"
+    type: "select"
+    proxies: ["United States", "Japan", "Singapore", "Taiwan", "PROXY", "Hong Kong", "DIRECT"]
+
+  - name: "Spotify"
+    type: "select"
+    proxies: ["PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan", "DIRECT"]
+
+  - name: "YouTube"
+    type: "select"
+    proxies: ["PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan", "DIRECT"]
+
+  - name: "Google"
+    type: "select"
+    proxies: ["PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan", "DIRECT"]
+
+  - name: "Telegram"
+    type: "select"
+    proxies: ["PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan", "DIRECT"]
+
+  - name: "Netflix"
+    type: "select"
+    proxies: ["PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan", "DIRECT"]
+
+  - name: "GitHub"
+    type: "select"
+    proxies: ["PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan", "DIRECT"]
+
+  - name: "Microsoft"
+    type: "select"
+    proxies: ["DIRECT", "PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan"]
+
+  - name: "Apple"
+    type: "select"
+    proxies: ["DIRECT", "PROXY", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan"]
+
+  - name: "Hong Kong"
+    type: "select"
+    use: ["Subscription"]
+    filter: "(?i)hong[ -]?kong|(^|[^a-z])hk([^a-z]|$)|\\x{9999}\\x{6e2f}|\\x{1f1ed}\\x{1f1f0}"
+    empty-fallback: "REJECT"
+
+  - name: "Japan"
+    type: "select"
+    use: ["Subscription"]
+    filter: "(?i)japan|(^|[^a-z])jp([^a-z]|$)|tokyo|osaka|\\x{65e5}\\x{672c}|\\x{4e1c}\\x{4eac}|\\x{6771}\\x{4eac}|\\x{1f1ef}\\x{1f1f5}"
+    empty-fallback: "REJECT"
+
+  - name: "Singapore"
+    type: "select"
+    use: ["Subscription"]
+    filter: "(?i)singapore|(^|[^a-z])sg([^a-z]|$)|\\x{65b0}\\x{52a0}\\x{5761}|\\x{72ee}\\x{57ce}|\\x{1f1f8}\\x{1f1ec}"
+    empty-fallback: "REJECT"
+
+  - name: "United States"
+    type: "select"
+    use: ["Subscription"]
+    filter: "(?i)united[ -]?states|america|(^|[^a-z])us([^a-z]|$)|(^|[^a-z])usa([^a-z]|$)|\\x{7f8e}\\x{56fd}|\\x{7f8e}\\x{570b}|\\x{1f1fa}\\x{1f1f8}"
+    empty-fallback: "REJECT"
+
+  - name: "Taiwan"
+    type: "select"
+    use: ["Subscription"]
+    filter: "(?i)taiwan|(^|[^a-z])tw([^a-z]|$)|taipei|\\x{53f0}\\x{6e7e}|\\x{53f0}\\x{7063}|\\x{81fa}\\x{7063}|\\x{1f1f9}\\x{1f1fc}"
+    empty-fallback: "REJECT"
+
+  - name: "Domestic"
+    type: "select"
+    proxies: ["DIRECT", "PROXY"]
+
+  - name: "Finally"
+    type: "select"
+    proxies: ["PROXY", "DIRECT", "Hong Kong", "Japan", "Singapore", "United States", "Taiwan"]
+
+  - name: "PROXY"
+    type: "select"
+    proxies: ["Hong Kong", "Japan", "Singapore", "United States", "Taiwan"]
+    use: ["Subscription"]
+    empty-fallback: "REJECT"
+
+rule-providers:
+  ads:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/ads.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
+    interval: 86400
+
+  ai:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/ai.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+    interval: 86400
+
+  spotify:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/spotify.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    interval: 86400
+
+  youtube:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/youtube.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    interval: 86400
+
+  google:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/google.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    interval: 86400
+
+  telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/telegram.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    interval: 86400
+
+  netflix:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/netflix.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
+    interval: 86400
+
+  github:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/github.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    interval: 86400
+
+  microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/microsoft.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    interval: 86400
+
+  apple:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/apple.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    interval: 86400
+
+  proxy-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/proxy-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs
+    interval: 86400
+
+  private-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/private-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    interval: 86400
+
+  cn-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rules/cn-domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    interval: 86400
+
+  telegram-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rules/telegram-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    interval: 86400
+
+  private-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rules/private-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    interval: 86400
+
+  cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./rules/cn-ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    interval: 86400
+
+# First match wins. Finally delegates unmatched traffic to PROXY by default.
+# Rules after MATCH would never run, so PROXY is a group, not another final rule.
+rules:
+  - RULE-SET,ads,Ad Block
+  - RULE-SET,private-domain,DIRECT
+  - RULE-SET,private-ip,DIRECT,no-resolve
+  - RULE-SET,ai,AI
+  - RULE-SET,spotify,Spotify
+  - RULE-SET,youtube,YouTube
+  - RULE-SET,google,Google
+  - RULE-SET,telegram,Telegram
+  - RULE-SET,telegram-ip,Telegram,no-resolve
+  - RULE-SET,netflix,Netflix
+  - RULE-SET,github,GitHub
+  - RULE-SET,microsoft,Microsoft
+  - RULE-SET,apple,Apple
+  - RULE-SET,proxy-domain,PROXY
+  - RULE-SET,cn-domain,Domestic
+  - RULE-SET,cn-ip,Domestic
+  - MATCH,Finally
